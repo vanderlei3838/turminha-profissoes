@@ -134,15 +134,9 @@ function voz(nome,fallback){
   if(!S.som)return;
   try{if(vozAtual){vozAtual.pause()}}catch(e){}
   vozAtual=new Audio("assets/voz/"+nome+".mp3");
-  vozAtual.play().catch(()=>{if(fallback)speech(fallback)});
+  vozAtual.play().catch(()=>{});
 }
-function speech(txt){
-  if(!S.som||!window.speechSynthesis)return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;u.pitch=.85;
-  const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("pt"));const v=vs.find(v=>/male|daniel|felipe|ricardo|antonio|joao|paulo|carlos|fernando/i.test(v.name)&&!/female/i.test(v.name))||vs.find(v=>!/female|maria|francisca|luciana|vitoria|camila|fernanda/i.test(v.name))||vs[0];
-  if(v)u.voice=v;speechSynthesis.speak(u);
-}
+function slugVoz(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function beep(f,d=.18,type="sine",vol=.22,when=0){
   if(!S.som)return;
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -167,7 +161,7 @@ function ganhar(estrela,moedas){
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");scrollTo(0,0)}
 function voltar(){pararJogo();show("scr-home");montarGrid();document.getElementById("nav-home").classList.add("on")}
 function comecar(){comecou=true;sfx.certo();voz("bemvindo-v4","Oi, amiguinhos! Eu sou o Tio Vanderlei! Vamos conhecer as profissões de verdade? Toque em um personagem!");falar("Eu sou o Tio Vanderlei! 🔍 Toque em um personagem e conheça as profissões de verdade! 🎉")}
-function toggleSom(){S.som=!S.som;save();document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";if(!S.som){if(vozAtual)vozAtual.pause();if(window.speechSynthesis)speechSynthesis.cancel()}else sfx.tap()}
+function toggleSom(){S.som=!S.som;save();document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";if(!S.som){if(vozAtual)vozAtual.pause();}else sfx.tap()}
 function cardHTML(p,i,mostraLetra){
   const visual=p.img?`<img class="avatar" src="${p.img}" alt="${p.nome}" loading="lazy">`:`<div class="emo">${p.emoji}</div>`;
   return `<div class="card" style="background:${p.cor}" onclick="abrirProf(${i})">${S.done[p.nome]?'<span class="done">⭐</span>':''}${mostraLetra?`<div class="letra">${p.letra}</div>`:""}${visual}<div class="nome">${p.nome}</div></div>`;
@@ -185,7 +179,7 @@ function abrirProf(i){
    <div class="nomeprof">${i<26?p.letra+" de ":""}${p.nome}!</div>
    <p class="faz">${artigo(p)} <b>${p.nome.toLowerCase()}</b> ${p.faz}</p>
    <h3>🧰 Ferramentas — toque para ouvir!</h3>
-   <div class="tools">${p.ferramentas.map(f=>`<div class="tool" onclick="sfx.pop();speech('${f.nome}')"><span class="te">${f.emoji}</span>${f.nome}</div>`).join("")}</div>
+   <div class="tools">${p.ferramentas.map(f=>`<div class="tool" onclick="sfx.pop();voz('ferr-'+slugVoz('${f.nome}')+'-v5')"><span class="te">${f.emoji}</span>${f.nome}</div>`).join("")}</div>
    <div class="acts">
     <button style="background:#00b894" onclick="ouvirProf()"><span class="ic">🔊</span>Ouvir</button>
     <button style="background:#e84393" onclick="quizProf()"><span class="ic">❓</span>Quiz</button>
@@ -208,7 +202,7 @@ function quizProf(){
    ${p.img?`<img class="bigavatar" style="width:min(210px,60vw)" src="${p.img}" alt="${p.nome}">`:`<div class="bigemo" style="font-size:90px">${p.emoji}</div>`}
    <h2 style="color:#6c5ce7;text-shadow:none">Qual ferramenta ${artigo(p).toLowerCase()} ${p.nome.toLowerCase()} usa?</h2>
    ${opts.map(o=>`<button class="opt" onclick="responder(this,${o===certas})">${o.emoji} ${o.nome}</button>`).join("")}`;
-  show("scr-act");speech(`Qual ferramenta ${artigo(p).toLowerCase()} ${p.nome.toLowerCase()} usa?`);
+  show("scr-act");voz("quiz-"+slugVoz(p.nome)+"-v5");
 }
 function responder(btn,certo){
   if(certo){btn.classList.add("certo");sfx.certo();marcarFeita();
@@ -222,7 +216,7 @@ function quizGlobal(){
    <img class="bigavatar" style="width:min(190px,55vw)" src="assets/avatares/tio-vanderlei.jpg" alt="Tio Vanderlei">
    <h2 style="color:#6c5ce7;text-shadow:none">Quem sou eu?</h2>
    <p class="faz">Eu ${p.faz}</p>
-   <button class="bigbtn" style="background:#00b894" onclick="voz('quem-sou-eu-v4','Quem sou eu?');setTimeout(()=>speech('Eu ${p.faz.replace(/'/g,"")}'),1400)">🔊 Ouvir a dica</button>
+   <button class="bigbtn" style="background:#00b894" onclick="voz('quem-sou-eu-v4');setTimeout(()=>voz('dica-'+slugVoz('${p.nome}')+'-v5'),1400)">🔊 Ouvir a dica</button>
    ${opts.map(o=>`<button class="opt" onclick="responderQuiz(this,${o===p})">${o.img?`<img class="thumb" src="${o.img}" alt="">`:o.emoji} ${o.nome}</button>`).join("")}`;
   show("scr-act");voz("quem-sou-eu-v4","Quem sou eu? Escute a dica e toque na resposta certa!");
 }
@@ -269,7 +263,7 @@ function vestir(){
 }
 function vestirAcc(el,acc,certo){
   document.getElementById("accshow").textContent=acc;
-  if(certo){sfx.certo();marcarFeita()}else{sfx.pop();speech("Que bonitinho! Mas tenta outro acessório!")}
+  if(certo){sfx.certo();marcarFeita()}else{sfx.pop();voz("vestir-errado-v5")}
 }
 let corAtual="#e84118",pintando=false;
 function colorir(){
@@ -305,15 +299,15 @@ function musica(){
       const cards=document.querySelectorAll(".card");
       cards.forEach(c=>c.style.outline="");
       if(cards[i]){cards[i].style.outline="6px solid #ffeaa7";cards[i].scrollIntoView({block:"center",behavior:"smooth"})}
-      speech(p.letra+" de "+p.nome);
+      voz("letra-"+p.letra.toLowerCase()+"-v5");
     },1800+i*1150);
   });
-  setTimeout(()=>{document.querySelectorAll(".card").forEach(c=>c.style.outline="");falar("🎉 Muito bem! Você cantou de A a Z!");ganhar(1,10)},1800+26*1150);
+  setTimeout(()=>{document.querySelectorAll(".card").forEach(c=>c.style.outline="");falar("🎉 Muito bem! Você cantou de A a Z!");voz("musica-fim-v5");ganhar(1,10)},1800+26*1150);
 }
 function instalar(){
   sfx.tap();
   if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>deferredPrompt=null)}
-  else speech("Para instalar, toque nos três pontinhos do navegador e depois em Instalar aplicativo!"),alert("📲 Para instalar:\n1) Toque nos ⋮ três pontinhos do navegador\n2) Toque em “Instalar aplicativo”\nPronto! Fica na tela do celular 🎉");
+  else voz("instalar-v5"),alert("📲 Para instalar:\n1) Toque nos ⋮ três pontinhos do navegador\n2) Toque em “Instalar aplicativo”\nPronto! Fica na tela do celular 🎉");
 }
 let pinDigitado="";
 function abrirPais(){
