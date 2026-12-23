@@ -34,6 +34,9 @@ h2{color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.25);font-size:27px;margin:18px 4
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
 .card{border:4px solid #fff;border-radius:26px;padding:10px 4px 12px;text-align:center;cursor:pointer;color:#fff;position:relative;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .15s}
 .card:active{transform:scale(.93)}
+.card{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.card *{pointer-events:none}
+button.card{font:inherit;width:100%}
 .card .letra{font-size:34px;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.3);line-height:1}
 .card .emo{font-size:52px;line-height:1.25;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
 .card .nome{font-size:15px;font-weight:bold;line-height:1.15;padding:0 3px}
@@ -120,7 +123,7 @@ nav button.on{color:#6c5ce7}
  <button onclick="musica()"><span class="ic">🎵</span>Música</button>
  <button onclick="abrirPais()"><span class="ic">👨‍👩‍👧</span>Pais</button>
 </nav>
-<script src="data.js"></script>
+<script src="data.js?v=6"></script>
 <script>
 let S=JSON.parse(localStorage.getItem("turminhaProf")||"{}");
 S.stars=S.stars||0;S.coins=S.coins||0;S.done=S.done||{};S.pin=S.pin||"1234";S.som=S.som!==false;
@@ -138,12 +141,14 @@ function voz(nome,fallback){
 }
 function slugVoz(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function beep(f,d=.18,type="sine",vol=.22,when=0){
+  try{
   if(!S.som)return;
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
   const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+when;
   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
   o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+d+.05);
+  }catch(e){}
 }
 const sfx={
  tap:()=>beep(660,.12,"triangle"),
@@ -164,15 +169,17 @@ function comecar(){comecou=true;sfx.certo();voz("bemvindo-v4","Oi, amiguinhos! E
 function toggleSom(){S.som=!S.som;save();document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";if(!S.som){if(vozAtual)vozAtual.pause();}else sfx.tap()}
 function cardHTML(p,i,mostraLetra){
   const visual=p.img?`<img class="avatar" src="${p.img}" alt="${p.nome}" loading="lazy">`:`<div class="emo">${p.emoji}</div>`;
-  return `<div class="card" style="background:${p.cor}" onclick="abrirProf(${i})">${S.done[p.nome]?'<span class="done">⭐</span>':''}${mostraLetra?`<div class="letra">${p.letra}</div>`:""}${visual}<div class="nome">${p.nome}</div></div>`;
+  return `<button type="button" class="card" data-idx="${i}" style="background:${p.cor}" onclick="abrirProf(${i})">${S.done[p.nome]?'<span class="done">⭐</span>':''}${mostraLetra?`<div class="letra">${p.letra}</div>`:""}${visual}<div class="nome">${p.nome}</div></button>`;
 }
 function montarGrid(){
   document.getElementById("grid").innerHTML=PROFISSOES.map((p,i)=>cardHTML(p,i,true)).join("");
   document.getElementById("grid-reais").innerHTML=REAIS.map(nome=>{const i=TODAS.findIndex(p=>p.nome===nome);return cardHTML(TODAS[i],i,false)}).join("");
 }
 function artigo(p){return p.nome.endsWith("a")?"A":"O"}
+let _ultimoClique={i:-1,t:0};
 function abrirProf(i){
-  pararJogo();atual=i;const p=TODAS[i];sfx.tap();
+  const _agora=Date.now();if(_ultimoClique.i===i&&_agora-_ultimoClique.t<500)return;_ultimoClique={i:i,t:_agora};
+  pararJogo();atual=i;const p=TODAS[i];if(!p)return;
   document.getElementById("profpanel").innerHTML=`
    <div class="letragrande" style="color:${p.cor}">${p.letra}</div>
    ${p.img?`<img class="bigavatar" src="${p.img}" alt="${p.nome}">`:`<div class="bigemo">${p.emoji}</div>`}
@@ -188,7 +195,7 @@ function abrirProf(i){
     <button style="background:#9b59b6" onclick="colorir()"><span class="ic">🎨</span>Colorir</button>
     <button style="background:#636e72" onclick="abrirProf(${i<26?(i+1)%26:26+(i-25)%EXTRAS.length})"><span class="ic">➡️</span>${i<26?"Próxima letra":"Próxima profissão"}</button>
    </div>`;
-  show("scr-prof");ouvirProf();
+  show("scr-prof");try{sfx.tap()}catch(e){} try{ouvirProf()}catch(e){}
 }
 function ouvirProf(){const p=TODAS[atual];const txt=atual<26?`${p.letra} de ${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`:`${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`;voz(p.voz||("prof-"+p.letra.toLowerCase()+"-v4"),txt)}
 function embaralhar(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
@@ -296,13 +303,13 @@ function musica(){
   notas.forEach((f,i)=>beep(f,.42,"triangle",.2,1.6+i*.45));
   PROFISSOES.forEach((p,i)=>{
     setTimeout(()=>{
-      const cards=document.querySelectorAll(".card");
+      const cards=document.querySelectorAll("#grid .card");
       cards.forEach(c=>c.style.outline="");
       if(cards[i]){cards[i].style.outline="6px solid #ffeaa7";cards[i].scrollIntoView({block:"center",behavior:"smooth"})}
       voz("letra-"+p.letra.toLowerCase()+"-v5");
     },1800+i*1150);
   });
-  setTimeout(()=>{document.querySelectorAll(".card").forEach(c=>c.style.outline="");falar("🎉 Muito bem! Você cantou de A a Z!");voz("musica-fim-v5");ganhar(1,10)},1800+26*1150);
+  setTimeout(()=>{document.querySelectorAll("#grid .card").forEach(c=>c.style.outline="");falar("🎉 Muito bem! Você cantou de A a Z!");voz("musica-fim-v5");ganhar(1,10)},1800+26*1150);
 }
 function instalar(){
   sfx.tap();
@@ -345,5 +352,6 @@ function trocarPin(){
 }
 document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";
 save();montarGrid();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=3");
+["grid","grid-reais"].forEach(id=>{const g=document.getElementById(id);if(g)g.addEventListener("click",e=>{const c=e.target.closest?e.target.closest("[data-idx]"):null;if(c&&e.target===c)abrirProf(+c.dataset.idx)})});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=6");
 </script></body></html>
