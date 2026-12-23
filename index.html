@@ -16,7 +16,12 @@ header h1{font-size:19px;margin:0;color:#6c5ce7;flex:1;line-height:1.1}
 .hbtn:active{transform:translateY(3px);box-shadow:none}
 main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:14px 12px 110px}
 .hero{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.94);border-radius:28px;padding:14px;box-shadow:0 8px 22px rgba(0,0,0,.2)}
-.owl{font-size:86px;animation:bounce 1.6s ease-in-out infinite;line-height:1}
+.leo{width:118px;height:178px;object-fit:cover;object-position:top;border-radius:24px;border:4px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.25);animation:bounce 1.6s ease-in-out infinite}
+.card img.avatar{width:100%;height:118px;object-fit:cover;object-position:top;border-radius:18px;display:block}
+.bigavatar{width:min(300px,78vw);aspect-ratio:2/3;object-fit:cover;object-position:top;border-radius:30px;border:6px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.3);animation:bounce 1.8s ease-in-out infinite}
+.dressleo{position:relative;display:inline-block}.dressleo img{width:min(260px,70vw);aspect-ratio:2/3;object-fit:cover;object-position:top;border-radius:28px;border:5px solid #fff}
+.dressleo .acc{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:76px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.thumb{width:38px;height:52px;object-fit:cover;object-position:top;border-radius:10px;vertical-align:middle;margin-right:6px}
 @keyframes bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
 .bubble{background:#fff;border:4px solid #74b9ff;border-radius:22px;padding:12px 14px;font-size:19px;font-weight:bold;flex:1}
 .bigbtn{display:block;width:100%;border:none;border-radius:24px;padding:17px;font-size:22px;font-weight:bold;color:#fff;cursor:pointer;margin:12px 0;box-shadow:0 6px 0 rgba(0,0,0,.28)}
@@ -73,14 +78,14 @@ nav button.on{color:#6c5ce7}
 @media(orientation:landscape){.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.bigemo{font-size:104px}}
 </style></head><body>
 <div class="cloud" style="top:70px">☁️</div><div class="cloud" style="top:180px;animation-delay:-9s">☁️</div><div class="cloud" style="top:300px;animation-delay:-17s">🌈</div>
-<header><h1>🦉 Turminha das<br>Profissões</h1>
+<header><img src="assets/avatares/leo-explorador.jpg" alt="Léo Explorador" style="width:46px;height:60px;object-fit:cover;object-position:top;border-radius:14px;border:3px solid #6c5ce7"><h1>Turminha das<br>Profissões</h1>
 <span class="pill">⭐ <span id="stars">0</span></span><span class="pill">🪙 <span id="coins">0</span></span>
 <button class="hbtn" id="soundbtn" onclick="toggleSom()">🔊</button>
 <button class="hbtn" onclick="abrirPais()">🔒</button></header>
 <main>
 <!-- INÍCIO -->
 <section class="screen on" id="scr-home">
- <div class="hero"><div class="owl">🦉</div><div class="bubble" id="bubble">Oi, amiguinhos! Eu sou a Corujinha Lili! Toque no botão de som e depois em uma letrinha! 🎉</div></div>
+ <div class="hero"><img class="leo" src="assets/avatares/leo-explorador.jpg" alt="Léo Explorador"><div class="bubble" id="bubble">Oi, amiguinhos! Eu sou o <b>Léo Explorador</b>! 🔍 Toque no botão de som e depois em um personagem para conhecer as profissões de verdade! 🎉</div></div>
  <button class="bigbtn" style="background:#00b894" onclick="comecar()">🔊 Começar a brincar!</button>
  <div class="menu">
   <button style="background:#e84393" onclick="quizGlobal()"><span class="ic">❓</span>Quem sou eu?</button>
@@ -88,6 +93,8 @@ nav button.on{color:#6c5ce7}
   <button style="background:#e67e22" onclick="surpresa()"><span class="ic">🎁</span>Profissão surpresa</button>
   <button style="background:#00b894" onclick="instalar()"><span class="ic">📲</span>Instalar aplicativo</button>
  </div>
+ <h2>⭐ Profissões de verdade</h2>
+ <div class="grid" id="grid-reais"></div>
  <h2>🔤 Profissões de A a Z</h2>
  <div class="grid" id="grid"></div>
 </section>
@@ -117,6 +124,8 @@ nav button.on{color:#6c5ce7}
 <script>
 let S=JSON.parse(localStorage.getItem("turminhaProf")||"{}");
 S.stars=S.stars||0;S.coins=S.coins||0;S.done=S.done||{};S.pin=S.pin||"1234";S.som=S.som!==false;
+const TODAS=[...PROFISSOES,...EXTRAS];
+const REAIS=["Médico","Bombeiro","Policial","Enfermeira","Professor","Cozinheiro","Fazendeiro","Motorista","Operário da Construção","Veterinário","Dentista","Jardineiro","Eletricista","Mecânico","Padeiro","Carteiro","Astronauta"];
 let atual=0,audioCtx=null,vozAtual=null,comecou=false,deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
 function save(){localStorage.setItem("turminhaProf",JSON.stringify(S));document.getElementById("stars").textContent=S.stars;document.getElementById("coins").textContent=S.coins}
@@ -157,19 +166,23 @@ function ganhar(estrela,moedas){
 }
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");scrollTo(0,0)}
 function voltar(){pararJogo();show("scr-home");montarGrid();document.getElementById("nav-home").classList.add("on")}
-function comecar(){comecou=true;sfx.certo();voz("bemvindo","Oi, amiguinhos! Eu sou a Corujinha Lili! Vamos aprender as profissões de A a Z? Toque em uma letrinha!");falar("Vamos aprender as profissões de A a Z! Toque em uma letrinha! 🎉")}
+function comecar(){comecou=true;sfx.certo();voz("bemvindo","Oi, amiguinhos! Eu sou o Léo Explorador! Vamos conhecer as profissões de verdade? Toque em um personagem!");falar("Eu sou o Léo Explorador! 🔍 Toque em um personagem e conheça as profissões de verdade! 🎉")}
 function toggleSom(){S.som=!S.som;save();document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";if(!S.som){if(vozAtual)vozAtual.pause();if(window.speechSynthesis)speechSynthesis.cancel()}else sfx.tap()}
+function cardHTML(p,i,mostraLetra){
+  const visual=p.img?`<img class="avatar" src="${p.img}" alt="${p.nome}" loading="lazy">`:`<div class="emo">${p.emoji}</div>`;
+  return `<div class="card" style="background:${p.cor}" onclick="abrirProf(${i})">${S.done[p.nome]?'<span class="done">⭐</span>':''}${mostraLetra?`<div class="letra">${p.letra}</div>`:""}${visual}<div class="nome">${p.nome}</div></div>`;
+}
 function montarGrid(){
-  document.getElementById("grid").innerHTML=PROFISSOES.map((p,i)=>
-   `<div class="card" style="background:${p.cor}" onclick="abrirProf(${i})">${S.done[p.letra]?'<span class="done">⭐</span>':''}<div class="letra">${p.letra}</div><div class="emo">${p.emoji}</div><div class="nome">${p.nome}</div></div>`).join("");
+  document.getElementById("grid").innerHTML=PROFISSOES.map((p,i)=>cardHTML(p,i,true)).join("");
+  document.getElementById("grid-reais").innerHTML=REAIS.map(nome=>{const i=TODAS.findIndex(p=>p.nome===nome);return cardHTML(TODAS[i],i,false)}).join("");
 }
 function artigo(p){return p.nome.endsWith("a")?"A":"O"}
 function abrirProf(i){
-  pararJogo();atual=i;const p=PROFISSOES[i];sfx.tap();
+  pararJogo();atual=i;const p=TODAS[i];sfx.tap();
   document.getElementById("profpanel").innerHTML=`
    <div class="letragrande" style="color:${p.cor}">${p.letra}</div>
-   <div class="bigemo">${p.emoji}</div>
-   <div class="nomeprof">${p.letra} de ${p.nome}!</div>
+   ${p.img?`<img class="bigavatar" src="${p.img}" alt="${p.nome}">`:`<div class="bigemo">${p.emoji}</div>`}
+   <div class="nomeprof">${i<26?p.letra+" de ":""}${p.nome}!</div>
    <p class="faz">${artigo(p)} <b>${p.nome.toLowerCase()}</b> ${p.faz}</p>
    <h3>🧰 Ferramentas — toque para ouvir!</h3>
    <div class="tools">${p.ferramentas.map(f=>`<div class="tool" onclick="sfx.pop();speech('${f.nome}')"><span class="te">${f.emoji}</span>${f.nome}</div>`).join("")}</div>
@@ -177,22 +190,22 @@ function abrirProf(i){
     <button style="background:#00b894" onclick="ouvirProf()"><span class="ic">🔊</span>Ouvir</button>
     <button style="background:#e84393" onclick="quizProf()"><span class="ic">❓</span>Quiz</button>
     <button style="background:#0984e3" onclick="joguinho()"><span class="ic">🎮</span>Joguinho</button>
-    <button style="background:#e67e22" onclick="vestir()"><span class="ic">👒</span>Vestir a Lili</button>
+    <button style="background:#e67e22" onclick="vestir()"><span class="ic">👒</span>Vestir o Léo</button>
     <button style="background:#9b59b6" onclick="colorir()"><span class="ic">🎨</span>Colorir</button>
-    <button style="background:#636e72" onclick="abrirProf(${(i+1)%26})"><span class="ic">➡️</span>Próxima letra</button>
+    <button style="background:#636e72" onclick="abrirProf(${i<26?(i+1)%26:26+(i-25)%EXTRAS.length})"><span class="ic">➡️</span>${i<26?"Próxima letra":"Próxima profissão"}</button>
    </div>`;
   show("scr-prof");ouvirProf();
 }
-function ouvirProf(){const p=PROFISSOES[atual];voz("prof-"+p.letra.toLowerCase(),`${p.letra} de ${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`)}
+function ouvirProf(){const p=TODAS[atual];const txt=atual<26?`${p.letra} de ${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`:`${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`;voz(p.voz||("prof-"+p.letra.toLowerCase()),txt)}
 function embaralhar(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
-function marcarFeita(){const p=PROFISSOES[atual];if(!S.done[p.letra]){S.done[p.letra]=true;save();ganhar(1,10);voz("parabens","Parabéns! Você ganhou uma estrela!")}else{ganhar(0,5);voz("muito-bem","Muito bem! Você acertou!")}}
+function marcarFeita(){const p=TODAS[atual];if(!S.done[p.nome]){S.done[p.nome]=true;save();ganhar(1,10);voz("parabens","Parabéns! Você ganhou uma estrela!")}else{ganhar(0,5);voz("muito-bem","Muito bem! Você acertou!")}}
 function quizProf(){
-  const p=PROFISSOES[atual];
+  const p=TODAS[atual];
   const certas=p.ferramentas[Math.floor(Math.random()*3)];
-  const outras=embaralhar(PROFISSOES.filter((x,i)=>i!==atual)).slice(0,2).map(x=>x.ferramentas[0]);
+  const outras=embaralhar(TODAS.filter((x,i)=>i!==atual)).slice(0,2).map(x=>x.ferramentas[0]);
   const opts=embaralhar([certas,...outras]);
   document.getElementById("actpanel").innerHTML=`
-   <div class="bigemo" style="font-size:90px">${p.emoji}</div>
+   ${p.img?`<img class="bigavatar" style="width:min(210px,60vw)" src="${p.img}" alt="${p.nome}">`:`<div class="bigemo" style="font-size:90px">${p.emoji}</div>`}
    <h2 style="color:#6c5ce7;text-shadow:none">Qual ferramenta ${artigo(p).toLowerCase()} ${p.nome.toLowerCase()} usa?</h2>
    ${opts.map(o=>`<button class="opt" onclick="responder(this,${o===certas})">${o.emoji} ${o.nome}</button>`).join("")}`;
   show("scr-act");speech(`Qual ferramenta ${artigo(p).toLowerCase()} ${p.nome.toLowerCase()} usa?`);
@@ -203,14 +216,14 @@ function responder(btn,certo){
   }else{btn.classList.add("errado");sfx.errado();voz("tenta-de-novo","Quase! Tenta de novo, você consegue!")}
 }
 function quizGlobal(){
-  pararJogo();const i=Math.floor(Math.random()*26);atual=i;const p=PROFISSOES[i];
-  const opts=embaralhar([p,...embaralhar(PROFISSOES.filter((x,j)=>j!==i)).slice(0,2)]);
+  pararJogo();const i=Math.floor(Math.random()*TODAS.length);atual=i;const p=TODAS[i];
+  const opts=embaralhar([p,...embaralhar(TODAS.filter((x,j)=>j!==i)).slice(0,2)]);
   document.getElementById("actpanel").innerHTML=`
-   <div class="bigemo" style="font-size:90px">🦉❓</div>
+   <img class="bigavatar" style="width:min(190px,55vw)" src="assets/avatares/leo-explorador.jpg" alt="Léo Explorador">
    <h2 style="color:#6c5ce7;text-shadow:none">Quem sou eu?</h2>
    <p class="faz">Eu ${p.faz}</p>
    <button class="bigbtn" style="background:#00b894" onclick="voz('quem-sou-eu','Quem sou eu?');setTimeout(()=>speech('Eu ${p.faz.replace(/'/g,"")}'),1400)">🔊 Ouvir a dica</button>
-   ${opts.map(o=>`<button class="opt" onclick="responderQuiz(this,${o===p})">${o.emoji} ${o.letra} de ${o.nome}</button>`).join("")}`;
+   ${opts.map(o=>`<button class="opt" onclick="responderQuiz(this,${o===p})">${o.img?`<img class="thumb" src="${o.img}" alt="">`:o.emoji} ${o.nome}</button>`).join("")}`;
   show("scr-act");voz("quem-sou-eu","Quem sou eu? Escute a dica e toque na resposta certa!");
 }
 function responderQuiz(btn,certo){
@@ -220,14 +233,14 @@ function responderQuiz(btn,certo){
 let jogoTimer=null,jogoPontos=0;
 function pararJogo(){if(jogoTimer){clearInterval(jogoTimer);jogoTimer=null}}
 function joguinho(){
-  const p=PROFISSOES[atual];jogoPontos=0;
+  const p=TODAS[atual];jogoPontos=0;
   document.getElementById("actpanel").innerHTML=`
    <h2 style="color:#6c5ce7;text-shadow:none">🎮 Pegue as ferramentas ${artigo(p).toLowerCase()} ${p.nome.toLowerCase()}!</h2>
    <p class="faz">Pontos: <b id="pontos">0</b> ⭐ &nbsp; Tempo: <b id="tempo">20</b>s</p>
    <div id="gamearea"></div>`;
   show("scr-act");voz("pegue","Pegue só as ferramentas certas! Toque nelas quando caírem!");
   const area=document.getElementById("gamearea");let tempo=20;
-  const erradas=embaralhar(PROFISSOES.filter((x,i)=>i!==atual)).slice(0,8).map(x=>x.ferramentas[0].emoji);
+  const erradas=embaralhar(TODAS.filter((x,i)=>i!==atual)).slice(0,8).map(x=>x.ferramentas[0].emoji);
   jogoTimer=setInterval(()=>{
     tempo-=0.5;const t=document.getElementById("tempo");if(t)t.textContent=Math.ceil(tempo);
     if(tempo<=0){pararJogo();area.innerHTML=`<div style="text-align:center;padding-top:110px;font-size:30px;font-weight:bold">🎉 Fim! Você fez ${jogoPontos} pontos!</div>`;
@@ -244,15 +257,15 @@ function joguinho(){
   },650);
 }
 function vestir(){
-  const p=PROFISSOES[atual];
+  const p=TODAS[atual];
   const accs=["⛑️","👒","🎧","👓","🥽","🧢","🤠","🪖","🦺","🧤","🥼","🩺","🎤","🛟","🍎","📐"];
   const opts=embaralhar([p.acessorio,...embaralhar(accs.filter(a=>a!==p.acessorio)).slice(0,3)]);
   document.getElementById("actpanel").innerHTML=`
-   <h2 style="color:#6c5ce7;text-shadow:none">👒 Vestir a Corujinha Lili</h2>
+   <h2 style="color:#6c5ce7;text-shadow:none">👒 Vestir o Léo Explorador</h2>
    <p class="faz">Qual acessório combina com <b>${artigo(p).toLowerCase()} ${p.nome.toLowerCase()}</b> ${p.emoji}?</p>
-   <div class="dressowl">🦉<span class="acc" id="accshow"></span></div>
+   <div class="dressleo"><img src="assets/avatares/leo-explorador.jpg" alt="Léo Explorador"><span class="acc" id="accshow"></span></div>
    <div class="tools">${opts.map(o=>`<div class="tool" style="font-size:52px" onclick="vestirAcc(this,'${o}',${o===p.acessorio})">${o}</div>`).join("")}</div>`;
-  show("scr-act");voz("vestir","Vamos vestir a Corujinha! Qual acessório combina com esta profissão?");
+  show("scr-act");voz("vestir","Vamos vestir o Léo Explorador! Qual acessório combina com esta profissão?");
 }
 function vestirAcc(el,acc,certo){
   document.getElementById("accshow").textContent=acc;
@@ -260,7 +273,7 @@ function vestirAcc(el,acc,certo){
 }
 let corAtual="#e84118",pintando=false;
 function colorir(){
-  const p=PROFISSOES[atual];
+  const p=TODAS[atual];
   const cores=["#e84118","#f39c12","#f1c40f","#27ae60","#0984e3","#6c5ce7","#e84393","#00cec9","#8e6e53","#2d3436"];
   document.getElementById("actpanel").innerHTML=`
    <h2 style="color:#6c5ce7;text-shadow:none">🎨 Colorir: ${p.letra} de ${p.nome}</h2>
@@ -271,14 +284,16 @@ function colorir(){
   show("scr-act");voz("colorir","Hora de colorir! Escolha uma cor e pinte com o dedinho!");
   const cv=document.getElementById("paint"),ctx=cv.getContext("2d");
   ctx.fillStyle="#fff";ctx.fillRect(0,0,640,480);
-  ctx.font="300px serif";ctx.textAlign="center";ctx.globalAlpha=.28;ctx.fillText(p.emoji,320,340);ctx.globalAlpha=1;
+  ctx.textAlign="center";
+  if(p.img){const im=new Image();im.onload=()=>{ctx.globalAlpha=.3;ctx.drawImage(im,190,10,260,390);ctx.globalAlpha=1};im.src=p.img}
+  else{ctx.font="300px serif";ctx.globalAlpha=.28;ctx.fillText(p.emoji,320,340);ctx.globalAlpha=1}
   ctx.font="900 110px sans-serif";ctx.strokeStyle="#b2bec3";ctx.lineWidth=3;ctx.strokeText(p.letra,90,130);
   function pos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*640/r.width,(t.clientY-r.top)*480/r.height]}
   function desenha(e){if(!pintando)return;e.preventDefault();const[x,y]=pos(e);ctx.fillStyle=corAtual;ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill()}
   cv.onmousedown=e=>{pintando=true;desenha(e)};cv.onmousemove=desenha;cv.onmouseup=()=>pintando=false;
   cv.ontouchstart=e=>{pintando=true;desenha(e)};cv.ontouchmove=desenha;cv.ontouchend=()=>pintando=false;
 }
-function surpresa(){sfx.estrela();abrirProf(Math.floor(Math.random()*26))}
+function surpresa(){sfx.estrela();abrirProf(Math.floor(Math.random()*TODAS.length))}
 function musica(){
   pararJogo();show("scr-home");montarGrid();
   voz("musica","Vamos cantar o alfabeto das profissões! Canta comigo!");
@@ -321,12 +336,12 @@ function pinTecla(n){
   }
 }
 function painelPais(){
-  const feitas=Object.keys(S.done).length;
+  const feitas=PROFISSOES.filter(p=>S.done[p.nome]).length;
   document.getElementById("paispanel").innerHTML=`
    <div style="font-size:60px">📊</div><h2 style="color:#6c5ce7;text-shadow:none">Progresso da criança</h2>
    <p class="faz">⭐ ${S.stars} estrelas &nbsp; 🪙 ${S.coins} moedas<br>Profissões aprendidas: <b>${feitas} de 26</b></p>
    <div style="background:#dfe6e9;border-radius:999px;height:26px;overflow:hidden"><div style="background:#00b894;height:100%;width:${feitas/26*100}%"></div></div>
-   ${PROFISSOES.map(p=>`<div class="prow"><span>${p.letra} — ${p.emoji} ${p.nome}</span><span>${S.done[p.letra]?"⭐ Aprendeu":"—"}</span></div>`).join("")}
+   ${TODAS.map(p=>`<div class="prow"><span>${p.img?`<img class="thumb" src="${p.img}" alt="">`:p.emoji} ${p.nome}</span><span>${S.done[p.nome]?"⭐ Aprendeu":"—"}</span></div>`).join("")}
    <button class="bigbtn" style="background:#0984e3" onclick="trocarPin()">🔐 Trocar o PIN</button>
    <button class="bigbtn" style="background:#e84118" onclick="if(confirm('Apagar todo o progresso?')){S.stars=0;S.coins=0;S.done={};save();painelPais()}">🗑️ Apagar progresso</button>`;
 }
@@ -336,5 +351,5 @@ function trocarPin(){
 }
 document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";
 save();montarGrid();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=1");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=2");
 </script></body></html>
