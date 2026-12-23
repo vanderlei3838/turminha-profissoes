@@ -139,8 +139,8 @@ function voz(nome,fallback){
 function speech(txt){
   if(!S.som||!window.speechSynthesis)return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;u.pitch=1.25;
-  const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("pt")&&/female|maria|francisca|luciana|vitoria/i.test(v.name))||speechSynthesis.getVoices().find(v=>v.lang.startsWith("pt"));
+  const u=new SpeechSynthesisUtterance(txt);u.lang="pt-BR";u.rate=.92;u.pitch=.85;
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("pt"));const v=vs.find(v=>/male|daniel|felipe|ricardo|antonio|joao|paulo|carlos|fernando/i.test(v.name)&&!/female/i.test(v.name))||vs.find(v=>!/female|maria|francisca|luciana|vitoria|camila|fernanda/i.test(v.name))||vs[0];
   if(v)u.voice=v;speechSynthesis.speak(u);
 }
 function beep(f,d=.18,type="sine",vol=.22,when=0){
@@ -166,7 +166,7 @@ function ganhar(estrela,moedas){
 }
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");scrollTo(0,0)}
 function voltar(){pararJogo();show("scr-home");montarGrid();document.getElementById("nav-home").classList.add("on")}
-function comecar(){comecou=true;sfx.certo();voz("bemvindo-v3","Oi, amiguinhos! Eu sou o Tio Vanderlei! Vamos conhecer as profissões de verdade? Toque em um personagem!");falar("Eu sou o Tio Vanderlei! 🔍 Toque em um personagem e conheça as profissões de verdade! 🎉")}
+function comecar(){comecou=true;sfx.certo();voz("bemvindo-v4","Oi, amiguinhos! Eu sou o Tio Vanderlei! Vamos conhecer as profissões de verdade? Toque em um personagem!");falar("Eu sou o Tio Vanderlei! 🔍 Toque em um personagem e conheça as profissões de verdade! 🎉")}
 function toggleSom(){S.som=!S.som;save();document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";if(!S.som){if(vozAtual)vozAtual.pause();if(window.speechSynthesis)speechSynthesis.cancel()}else sfx.tap()}
 function cardHTML(p,i,mostraLetra){
   const visual=p.img?`<img class="avatar" src="${p.img}" alt="${p.nome}" loading="lazy">`:`<div class="emo">${p.emoji}</div>`;
@@ -196,9 +196,9 @@ function abrirProf(i){
    </div>`;
   show("scr-prof");ouvirProf();
 }
-function ouvirProf(){const p=TODAS[atual];const txt=atual<26?`${p.letra} de ${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`:`${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`;voz(p.voz||("prof-"+p.letra.toLowerCase()),txt)}
+function ouvirProf(){const p=TODAS[atual];const txt=atual<26?`${p.letra} de ${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`:`${p.nome}! ${artigo(p)} ${p.nome.toLowerCase()} ${p.faz}`;voz(p.voz||("prof-"+p.letra.toLowerCase()+"-v4"),txt)}
 function embaralhar(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
-function marcarFeita(){const p=TODAS[atual];if(!S.done[p.nome]){S.done[p.nome]=true;save();ganhar(1,10);voz("parabens","Parabéns! Você ganhou uma estrela!")}else{ganhar(0,5);voz("muito-bem","Muito bem! Você acertou!")}}
+function marcarFeita(){const p=TODAS[atual];if(!S.done[p.nome]){S.done[p.nome]=true;save();ganhar(1,10);voz("parabens-v4","Parabéns! Você ganhou uma estrela!")}else{ganhar(0,5);voz("muito-bem-v4","Muito bem! Você acertou!")}}
 function quizProf(){
   const p=TODAS[atual];
   const certas=p.ferramentas[Math.floor(Math.random()*3)];
@@ -213,7 +213,7 @@ function quizProf(){
 function responder(btn,certo){
   if(certo){btn.classList.add("certo");sfx.certo();marcarFeita();
     setTimeout(()=>abrirProf(atual),1800);
-  }else{btn.classList.add("errado");sfx.errado();voz("tenta-de-novo","Quase! Tenta de novo, você consegue!")}
+  }else{btn.classList.add("errado");sfx.errado();voz("tenta-de-novo-v4","Quase! Tenta de novo, você consegue!")}
 }
 function quizGlobal(){
   pararJogo();const i=Math.floor(Math.random()*TODAS.length);atual=i;const p=TODAS[i];
@@ -222,13 +222,13 @@ function quizGlobal(){
    <img class="bigavatar" style="width:min(190px,55vw)" src="assets/avatares/tio-vanderlei.jpg" alt="Tio Vanderlei">
    <h2 style="color:#6c5ce7;text-shadow:none">Quem sou eu?</h2>
    <p class="faz">Eu ${p.faz}</p>
-   <button class="bigbtn" style="background:#00b894" onclick="voz('quem-sou-eu','Quem sou eu?');setTimeout(()=>speech('Eu ${p.faz.replace(/'/g,"")}'),1400)">🔊 Ouvir a dica</button>
+   <button class="bigbtn" style="background:#00b894" onclick="voz('quem-sou-eu-v4','Quem sou eu?');setTimeout(()=>speech('Eu ${p.faz.replace(/'/g,"")}'),1400)">🔊 Ouvir a dica</button>
    ${opts.map(o=>`<button class="opt" onclick="responderQuiz(this,${o===p})">${o.img?`<img class="thumb" src="${o.img}" alt="">`:o.emoji} ${o.nome}</button>`).join("")}`;
-  show("scr-act");voz("quem-sou-eu","Quem sou eu? Escute a dica e toque na resposta certa!");
+  show("scr-act");voz("quem-sou-eu-v4","Quem sou eu? Escute a dica e toque na resposta certa!");
 }
 function responderQuiz(btn,certo){
   if(certo){btn.classList.add("certo");sfx.certo();marcarFeita();setTimeout(()=>abrirProf(atual),1800)}
-  else{btn.classList.add("errado");sfx.errado();voz("tenta-de-novo","Quase! Tenta de novo, você consegue!")}
+  else{btn.classList.add("errado");sfx.errado();voz("tenta-de-novo-v4","Quase! Tenta de novo, você consegue!")}
 }
 let jogoTimer=null,jogoPontos=0;
 function pararJogo(){if(jogoTimer){clearInterval(jogoTimer);jogoTimer=null}}
@@ -238,7 +238,7 @@ function joguinho(){
    <h2 style="color:#6c5ce7;text-shadow:none">🎮 Pegue as ferramentas ${artigo(p).toLowerCase()} ${p.nome.toLowerCase()}!</h2>
    <p class="faz">Pontos: <b id="pontos">0</b> ⭐ &nbsp; Tempo: <b id="tempo">20</b>s</p>
    <div id="gamearea"></div>`;
-  show("scr-act");voz("pegue","Pegue só as ferramentas certas! Toque nelas quando caírem!");
+  show("scr-act");voz("pegue-v4","Pegue só as ferramentas certas! Toque nelas quando caírem!");
   const area=document.getElementById("gamearea");let tempo=20;
   const erradas=embaralhar(TODAS.filter((x,i)=>i!==atual)).slice(0,8).map(x=>x.ferramentas[0].emoji);
   jogoTimer=setInterval(()=>{
@@ -265,7 +265,7 @@ function vestir(){
    <p class="faz">Qual acessório combina com <b>${artigo(p).toLowerCase()} ${p.nome.toLowerCase()}</b> ${p.emoji}?</p>
    <div class="dressleo"><img src="assets/avatares/tio-vanderlei.jpg" alt="Tio Vanderlei"><span class="acc" id="accshow"></span></div>
    <div class="tools">${opts.map(o=>`<div class="tool" style="font-size:52px" onclick="vestirAcc(this,'${o}',${o===p.acessorio})">${o}</div>`).join("")}</div>`;
-  show("scr-act");voz("vestir-v3","Vamos vestir o Tio Vanderlei! Qual acessório combina com esta profissão?");
+  show("scr-act");voz("vestir-v4","Vamos vestir o Tio Vanderlei! Qual acessório combina com esta profissão?");
 }
 function vestirAcc(el,acc,certo){
   document.getElementById("accshow").textContent=acc;
@@ -281,7 +281,7 @@ function colorir(){
    <div class="palette">${cores.map(c=>`<div class="swatch${c===corAtual?" sel":""}" style="background:${c}" onclick="corAtual='${c}';document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('sel'));this.classList.add('sel');sfx.pop()"></div>`).join("")}</div>
    <button class="bigbtn" style="background:#00b894" onclick="sfx.certo();marcarFeita()">✅ Terminei de pintar!</button>
    <button class="bigbtn" style="background:#636e72" onclick="colorir()">🧽 Apagar e recomeçar</button>`;
-  show("scr-act");voz("colorir","Hora de colorir! Escolha uma cor e pinte com o dedinho!");
+  show("scr-act");voz("colorir-v4","Hora de colorir! Escolha uma cor e pinte com o dedinho!");
   const cv=document.getElementById("paint"),ctx=cv.getContext("2d");
   ctx.fillStyle="#fff";ctx.fillRect(0,0,640,480);
   ctx.textAlign="center";
@@ -296,7 +296,7 @@ function colorir(){
 function surpresa(){sfx.estrela();abrirProf(Math.floor(Math.random()*TODAS.length))}
 function musica(){
   pararJogo();show("scr-home");montarGrid();
-  voz("musica","Vamos cantar o alfabeto das profissões! Canta comigo!");
+  voz("musica-v4","Vamos cantar o alfabeto das profissões! Canta comigo!");
   falar("🎵 Cantando o alfabeto das profissões! Toque nas letrinhas que acendem!");
   const notas=[523,523,784,784,880,880,784,698,698,659,659,587,587,523];
   notas.forEach((f,i)=>beep(f,.42,"triangle",.2,1.6+i*.45));
