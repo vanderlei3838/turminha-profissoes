@@ -78,14 +78,14 @@ nav button.on{color:#6c5ce7}
 @media(orientation:landscape){.grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.bigemo{font-size:104px}}
 </style></head><body>
 <div class="cloud" style="top:70px">☁️</div><div class="cloud" style="top:180px;animation-delay:-9s">☁️</div><div class="cloud" style="top:300px;animation-delay:-17s">🌈</div>
-<header><img src="assets/avatares/leo-explorador.jpg" alt="Léo Explorador" style="width:46px;height:60px;object-fit:cover;object-position:top;border-radius:14px;border:3px solid #6c5ce7"><h1>Turminha das<br>Profissões</h1>
+<header><img src="assets/avatares/tio-vanderlei.jpg" alt="Tio Vanderlei" style="width:46px;height:60px;object-fit:cover;object-position:top;border-radius:14px;border:3px solid #6c5ce7"><h1>Turminha das<br>Profissões</h1>
 <span class="pill">⭐ <span id="stars">0</span></span><span class="pill">🪙 <span id="coins">0</span></span>
 <button class="hbtn" id="soundbtn" onclick="toggleSom()">🔊</button>
 <button class="hbtn" onclick="abrirPais()">🔒</button></header>
 <main>
 <!-- INÍCIO -->
 <section class="screen on" id="scr-home">
- <div class="hero"><img class="leo" src="assets/avatares/leo-explorador.jpg" alt="Léo Explorador"><div class="bubble" id="bubble">Oi, amiguinhos! Eu sou o <b>Léo Explorador</b>! 🔍 Toque no botão de som e depois em um personagem para conhecer as profissões de verdade! 🎉</div></div>
+ <div class="hero"><img class="leo" src="assets/avatares/tio-vanderlei.jpg" alt="Tio Vanderlei"><div class="bubble" id="bubble">Oi, amiguinhos! Eu sou o <b>Tio Vanderlei</b>! 🔍 Toque no botão de som e depois em um personagem para conhecer as profissões de verdade! 🎉</div></div>
  <button class="bigbtn" style="background:#00b894" onclick="comecar()">🔊 Começar a brincar!</button>
  <div class="menu">
   <button style="background:#e84393" onclick="quizGlobal()"><span class="ic">❓</span>Quem sou eu?</button>
@@ -166,7 +166,7 @@ function ganhar(estrela,moedas){
 }
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById(id).classList.add("on");scrollTo(0,0)}
 function voltar(){pararJogo();show("scr-home");montarGrid();document.getElementById("nav-home").classList.add("on")}
-function comecar(){comecou=true;sfx.certo();voz("bemvindo","Oi, amiguinhos! Eu sou o Léo Explorador! Vamos conhecer as profissões de verdade? Toque em um personagem!");falar("Eu sou o Léo Explorador! 🔍 Toque em um personagem e conheça as profissões de verdade! 🎉")}
+function comecar(){comecou=true;sfx.certo();voz("bemvindo-v3","Oi, amiguinhos! Eu sou o Tio Vanderlei! Vamos conhecer as profissões de verdade? Toque em um personagem!");falar("Eu sou o Tio Vanderlei! 🔍 Toque em um personagem e conheça as profissões de verdade! 🎉")}
 function toggleSom(){S.som=!S.som;save();document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";if(!S.som){if(vozAtual)vozAtual.pause();if(window.speechSynthesis)speechSynthesis.cancel()}else sfx.tap()}
 function cardHTML(p,i,mostraLetra){
   const visual=p.img?`<img class="avatar" src="${p.img}" alt="${p.nome}" loading="lazy">`:`<div class="emo">${p.emoji}</div>`;
@@ -190,7 +190,7 @@ function abrirProf(i){
     <button style="background:#00b894" onclick="ouvirProf()"><span class="ic">🔊</span>Ouvir</button>
     <button style="background:#e84393" onclick="quizProf()"><span class="ic">❓</span>Quiz</button>
     <button style="background:#0984e3" onclick="joguinho()"><span class="ic">🎮</span>Joguinho</button>
-    <button style="background:#e67e22" onclick="vestir()"><span class="ic">👒</span>Vestir o Léo</button>
+    <button style="background:#e67e22" onclick="vestir()"><span class="ic">👒</span>Vestir o Tio Vanderlei</button>
     <button style="background:#9b59b6" onclick="colorir()"><span class="ic">🎨</span>Colorir</button>
     <button style="background:#636e72" onclick="abrirProf(${i<26?(i+1)%26:26+(i-25)%EXTRAS.length})"><span class="ic">➡️</span>${i<26?"Próxima letra":"Próxima profissão"}</button>
    </div>`;
@@ -219,7 +219,7 @@ function quizGlobal(){
   pararJogo();const i=Math.floor(Math.random()*TODAS.length);atual=i;const p=TODAS[i];
   const opts=embaralhar([p,...embaralhar(TODAS.filter((x,j)=>j!==i)).slice(0,2)]);
   document.getElementById("actpanel").innerHTML=`
-   <img class="bigavatar" style="width:min(190px,55vw)" src="assets/avatares/leo-explorador.jpg" alt="Léo Explorador">
+   <img class="bigavatar" style="width:min(190px,55vw)" src="assets/avatares/tio-vanderlei.jpg" alt="Tio Vanderlei">
    <h2 style="color:#6c5ce7;text-shadow:none">Quem sou eu?</h2>
    <p class="faz">Eu ${p.faz}</p>
    <button class="bigbtn" style="background:#00b894" onclick="voz('quem-sou-eu','Quem sou eu?');setTimeout(()=>speech('Eu ${p.faz.replace(/'/g,"")}'),1400)">🔊 Ouvir a dica</button>
@@ -261,11 +261,11 @@ function vestir(){
   const accs=["⛑️","👒","🎧","👓","🥽","🧢","🤠","🪖","🦺","🧤","🥼","🩺","🎤","🛟","🍎","📐"];
   const opts=embaralhar([p.acessorio,...embaralhar(accs.filter(a=>a!==p.acessorio)).slice(0,3)]);
   document.getElementById("actpanel").innerHTML=`
-   <h2 style="color:#6c5ce7;text-shadow:none">👒 Vestir o Léo Explorador</h2>
+   <h2 style="color:#6c5ce7;text-shadow:none">👒 Vestir o Tio Vanderlei</h2>
    <p class="faz">Qual acessório combina com <b>${artigo(p).toLowerCase()} ${p.nome.toLowerCase()}</b> ${p.emoji}?</p>
-   <div class="dressleo"><img src="assets/avatares/leo-explorador.jpg" alt="Léo Explorador"><span class="acc" id="accshow"></span></div>
+   <div class="dressleo"><img src="assets/avatares/tio-vanderlei.jpg" alt="Tio Vanderlei"><span class="acc" id="accshow"></span></div>
    <div class="tools">${opts.map(o=>`<div class="tool" style="font-size:52px" onclick="vestirAcc(this,'${o}',${o===p.acessorio})">${o}</div>`).join("")}</div>`;
-  show("scr-act");voz("vestir","Vamos vestir o Léo Explorador! Qual acessório combina com esta profissão?");
+  show("scr-act");voz("vestir-v3","Vamos vestir o Tio Vanderlei! Qual acessório combina com esta profissão?");
 }
 function vestirAcc(el,acc,certo){
   document.getElementById("accshow").textContent=acc;
@@ -351,5 +351,5 @@ function trocarPin(){
 }
 document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";
 save();montarGrid();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=2");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=3");
 </script></body></html>
