@@ -3,7 +3,7 @@
  "short_name": "Profissões A-Z",
  "description": "Profissões de verdade para crianças, com personagens 3D, voz, quiz, joguinhos, vestir e colorir — e o alfabeto de A a Z!",
  "lang": "pt-BR",
- "start_url": "./?v=6",
+ "start_url": "./?v=7",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
