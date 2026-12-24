@@ -123,7 +123,7 @@ nav button.on{color:#6c5ce7}
  <button onclick="musica()"><span class="ic">🎵</span>Música</button>
  <button onclick="abrirPais()"><span class="ic">👨‍👩‍👧</span>Pais</button>
 </nav>
-<script src="data.js?v=6"></script>
+<script src="data.js?v=7"></script>
 <script>
 let S=JSON.parse(localStorage.getItem("turminhaProf")||"{}");
 S.stars=S.stars||0;S.coins=S.coins||0;S.done=S.done||{};S.pin=S.pin||"1234";S.som=S.som!==false;
@@ -136,7 +136,7 @@ function falar(txt){document.getElementById("bubble").textContent=txt}
 function voz(nome,fallback){
   if(!S.som)return;
   try{if(vozAtual){vozAtual.pause()}}catch(e){}
-  vozAtual=new Audio("assets/voz/"+nome+".mp3");
+  vozAtual=new Audio("assets/voz/"+nome+".mp3?v=7");
   vozAtual.play().catch(()=>{});
 }
 function slugVoz(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
@@ -353,5 +353,5 @@ function trocarPin(){
 document.getElementById("soundbtn").textContent=S.som?"🔊":"🔇";
 save();montarGrid();
 ["grid","grid-reais"].forEach(id=>{const g=document.getElementById(id);if(g)g.addEventListener("click",e=>{const c=e.target.closest?e.target.closest("[data-idx]"):null;if(c&&e.target===c)abrirProf(+c.dataset.idx)})});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=6");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=7");
 </script></body></html>
